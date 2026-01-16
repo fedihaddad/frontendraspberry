@@ -184,6 +184,7 @@ async function loadAnnouncements() {
 function checkFlash(flashAnnouncements) {
     const overlay = document.getElementById('flash-overlay');
     const titleEl = document.getElementById('flash-title-display');
+    const messageEl = document.getElementById('flash-message-display');
 
     if (!overlay) return;
 
@@ -191,6 +192,7 @@ function checkFlash(flashAnnouncements) {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.has('testflash')) {
         titleEl.textContent = "تجميد ومضة (Test Mode)";
+        if (messageEl) messageEl.textContent = "رسالة تجريبية";
         if (!overlay.classList.contains('active')) {
             overlay.style.display = 'flex';
             void overlay.offsetWidth;
@@ -234,6 +236,9 @@ function checkFlash(flashAnnouncements) {
 
     if (activeFlash) {
         titleEl.textContent = activeFlash.title;
+        if (messageEl) {
+            messageEl.textContent = activeFlash.message || activeFlash.description || '';
+        }
 
         if (!overlay.classList.contains('active')) {
             overlay.style.display = 'flex';
