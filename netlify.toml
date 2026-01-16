@@ -1,0 +1,26 @@
+# Netlify Configuration
+[build]
+  publish = "."
+  command = "echo 'No build required - static site'"
+
+# Headers for CORS and security
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    X-XSS-Protection = "1; mode=block"
+
+# Redirect rules (optional)
+[[redirects]]
+  from = "/api/*"
+  to = "https://backendraspberry.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# SPA fallback (if needed)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

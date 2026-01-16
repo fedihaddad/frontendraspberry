@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إضافة إعلان جديد</title>
+  <!-- Import Cairo Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Check authentication
+    if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+      window.location.href = 'login.html';
+    }
+
+    // Logout function
+    function logout() {
+      if (confirm('هل تريد حقاً تسجيل الخروج؟')) {
+        sessionStorage.removeItem('isLoggedIn');
+        sessionStorage.removeItem('loginTime');
+        window.location.href = 'login.html';
+      }
+    }
+  </script>
+</head>
+
+<body class="admin-body">
+  <div class="admin-container">
+    <div class="admin-header">
+      <h1>➕ إعلان جديد</h1>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="index.html" class="btn-back">← الشاشة الرئيسية</a>
+        <button onclick="logout()" class="btn-logout">🚪 خروج</button>
+      </div>
+    </div>
+
+    <div class="form-container">
+      <!-- TYPE SELECTOR -->
+      <div class="type-selector">
+        <h2>نوع الإعلان</h2>
+        <div class="type-buttons">
+          <button class="type-btn active" data-type="absent" onclick="selectType('absent')">
+            <span class="type-icon">👨‍🏫</span>
+            <span class="type-label">غياب أستاذ</span>
+          </button>
+          <button class="type-btn" data-type="devoir" onclick="selectType('devoir')">
+            <span class="type-icon">📝</span>
+            <span class="type-label">فرض / امتحان</span>
+          </button>
+          <button class="type-btn" data-type="exclusion" onclick="selectType('exclusion')">
+            <span class="type-icon">⚠️</span>
+            <span class="type-label">طرد تلميذ</span>
+          </button>
+          <button class="type-btn" data-type="other" onclick="selectType('other')">
+            <span class="type-icon">📢</span>
+            <span class="type-label">إعلان عام</span>
+          </button>
+          <button class="type-btn" data-type="flash" onclick="selectType('flash')">
+            <span class="type-icon">⚡</span>
+            <span class="type-label">ومضة (Flash)</span>
+          </button>
+          <button class="type-btn" data-type="config" onclick="selectType('config')"
+            style="background: #e2e8f0; color: #475569;">
+            <span class="type-icon">⚙️</span>
+            <span class="type-label">إعدادات الأسبوع</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- FORM FOR CONFIG WEEK (NEW) -->
+      <form id="form-config" class="announcement-form">
+        <h3>⚙️ إعدادات أسبوع الدراسة (Semaine A / B)</h3>
+
+        <div class="info-box">
+          حدد نوع الأسبوع الحالي (A أو B). سيقوم النظام بالتحديث تلقائياً كل أسبوع بناءً على هذا الإعداد.
+        </div>
+
+        <div class="form-group">
+          <label>الأسبوع الحالي هو:</label>
+          <div class="week-selector">
+            <label class="radio-card">
+              <input type="radio" name="current-week-type" value="A" checked>
+              <div class="radio-content">
+                <span class="radio-icon">🅰️</span>
+                <span>أسبوع (أ) - Semaine A</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="current-week-type" value="B">
+              <div class="radio-content">
+                <span class="radio-icon">🅱️</span>
+                <span>أسبوع (ب) - Semaine B</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" style="background: #475569;">
+          <span>💾</span> حفظ الإعدادات
+        </button>
+      </form>
+
+      <!-- FORM FOR PROFESSEUR ABSENT -->
+      <form id="form-absent" class="announcement-form active">
+        <h3>تسجيل غياب مدرس</h3>
+
+        <div class="form-group">
+          <label for="absent-prof">اسم الأستاذ *</label>
+          <input type="text" id="absent-prof" placeholder="مثال: الأستاذ محمد..." required>
+        </div>
+
+        <div class="form-group">
+          <label for="absent-matiere">المادة *</label>
+          <input type="text" id="absent-matiere" placeholder="مثال: الرياضيات" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="absent-start">من تاريخ *</label>
+            <input type="date" id="absent-start" required>
+          </div>
+          <div class="form-group">
+            <label for="absent-end">إلى تاريخ *</label>
+            <input type="date" id="absent-end" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>المدة المحسوبة</label>
+          <div class="calculated-period" id="calculated-period">
+            اختر التواريخ لحساب المدة
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="absent-classes">الأقسام المعنية *</label>
+          <input type="text" id="absent-classes" placeholder="مثال: 7أ1, 8أ2..." required>
+        </div>
+
+        <div class="form-group">
+          <label for="absent-notes">ملاحظات إضافية</label>
+          <textarea id="absent-notes" rows="3" placeholder="أي معلومات إضافية للتلاميذ..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <span>✓</span> نشر الإعلان
+        </button>
+      </form>
+
+      <!-- FORM FOR FLASH INFO (NEW) -->
+      <form id="form-flash" class="announcement-form">
+        <h3>⚡ ومضة إخبارية عاجلة (Popup)</h3>
+
+        <div class="info-box">
+          سيظهر هذا الإعلان كنافذة منبثقة تغطي الشاشة لمدة محددة.
+        </div>
+
+        <!-- FLash TEMPLATES -->
+        <div class="form-group"
+          style="background: #f0fdf4; padding: 10px; border-radius: 8px; border: 1px dashed #22c55e;">
+          <label for="flash-template" style="color: #15803d;">✨ نماذج جاهزة</label>
+          <select id="flash-template" style="border-color: #86efac;">
+            <option value="">-- اختر نموذجاً --</option>
+            <option value="silence">🤫 صمت ! فروض</option>
+            <option value="phones">📵 ممنوع الهاتف</option>
+            <option value="meeting">meeting اجتماع طارئ</option>
+            <option value="welcome">👋 ترحيب بالضيوف</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="flash-title">العنوان الرئيسي *</label>
+          <input type="text" id="flash-title" placeholder="مثال: تغيير قاعة, تنبيه هام" required>
+        </div>
+
+        <div class="form-group">
+          <label for="flash-message">الرسالة *</label>
+          <textarea id="flash-message" rows="3" placeholder="اكتب الرسالة التي ستظهر بشكل كبير..." required
+            style="font-size: 1.2rem;"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="flash-date">تاريخ الظهور *</label>
+            <input type="date" id="flash-date" required>
+          </div>
+          <div class="form-group">
+            <label for="flash-start">وقت البداية *</label>
+            <input type="time" id="flash-start" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="flash-duration">مدة العرض (بالدقائق) *</label>
+          <input type="number" id="flash-duration" min="1" max="60" value="5" required>
+          <small style="color:#64748b">كم دقيقة سيبقى هذا الإعلان ظاهراً؟</small>
+        </div>
+
+        <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+          <span>⚡</span> تفعيل الومضة
+        </button>
+      </form>
+
+      <!-- FORM FOR DEVOIR -->
+      <form id="form-devoir" class="announcement-form">
+        <h3>موعد فرض أو امتحان</h3>
+
+        <div class="form-group">
+          <label for="devoir-type">النوع *</label>
+          <select id="devoir-type" required>
+            <option value="">اختر...</option>
+            <option value="Contrôle">فرض مراقبة</option>
+            <option value="Synthèse">فرض تأليفي</option>
+            <option value="Examen">امتحان</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="devoir-matiere">المادة *</label>
+          <input type="text" id="devoir-matiere" placeholder="مثال: العلوم الطبيعية" required>
+        </div>
+
+        <div class="form-group">
+          <label for="devoir-class">القسم *</label>
+          <input type="text" id="devoir-class" placeholder="مثال: 9 أساسي 3" required>
+        </div>
+
+        <div class="form-group">
+          <label for="devoir-salle">القاعة *</label>
+          <input type="text" id="devoir-salle" placeholder="مثال: قاعة 12" required>
+        </div>
+
+        <div class="form-group">
+          <label for="devoir-date">التاريخ *</label>
+          <input type="date" id="devoir-date" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="devoir-start-time">من الساعة *</label>
+            <input type="time" id="devoir-start-time" required>
+          </div>
+          <div class="form-group">
+            <label for="devoir-end-time">إلى الساعة *</label>
+            <input type="time" id="devoir-end-time" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>المدة</label>
+          <div class="calculated-period" id="calculated-duration">
+            اختر التوقيت لحساب المدة
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="devoir-notes">تعليمات خاصة</label>
+          <textarea id="devoir-notes" rows="3" placeholder="مثال: إحضار الآلة الحاسبة..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <span>✓</span> نشر الإعلان
+        </button>
+      </form>
+
+      <!-- FORM FOR STUDENT EXCLUSION -->
+      <form id="form-exclusion" class="announcement-form">
+        <h3>طرد / إقصاء تلميذ</h3>
+
+        <div class="form-group">
+          <label for="exclusion-student">اسم التلميذ *</label>
+          <input type="text" id="exclusion-student" placeholder="الاسم واللقب" required>
+        </div>
+
+        <div class="form-group">
+          <label for="exclusion-class">القسم *</label>
+          <input type="text" id="exclusion-class" placeholder="مثال: 8 أساسي 5" required>
+        </div>
+
+        <div class="form-group">
+          <label for="exclusion-reason">سبب الطرد *</label>
+          <textarea id="exclusion-reason" rows="3" placeholder="اكتب سبب الإقصاء..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="exclusion-type">نوع العقوبة *</label>
+          <select id="exclusion-type" required onchange="toggleExclusionDates()">
+            <option value="">اختر...</option>
+            <option value="temporary">طرد مؤقت (بأيام)</option>
+            <option value="permanent">طرد نهائي (رفت)</option>
+          </select>
+        </div>
+
+        <div id="exclusion-dates" style="display: none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="exclusion-start">من تاريخ</label>
+              <input type="date" id="exclusion-start">
+            </div>
+            <div class="form-group">
+              <label for="exclusion-end">إلى تاريخ</label>
+              <input type="date" id="exclusion-end">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>المدة المحسوبة</label>
+            <div class="calculated-period" id="calculated-exclusion-period">
+              اختر التواريخ لحساب المدة
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="exclusion-notes">ملاحظات إدارية</label>
+          <textarea id="exclusion-notes" rows="3" placeholder="معلومات للإدارة فقط..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <span>✓</span> نشر الإعلان
+        </button>
+      </form>
+
+      <!-- FORM FOR OTHER ANNOUNCEMENTS -->
+      <form id="form-other" class="announcement-form">
+        <h3>📢 إعلان عام / متنوع</h3>
+
+        <!-- OTHER TEMPLATES -->
+        <div class="form-group"
+          style="background: #eff6ff; padding: 10px; border-radius: 8px; border: 1px dashed #3b82f6;">
+          <label for="other-template" style="color: #1e40af;">✨ نماذج جاهزة</label>
+          <select id="other-template" style="border-color: #93c5fd;">
+            <option value="">-- اختر نموذجاً --</option>
+            <option value="timing">⏰ تغيير توقيت</option>
+            <option value="lost">🔑 ضياع شيء</option>
+            <option value="parents">👨‍👩‍👧‍👦 اجتماع الأولياء</option>
+            <option value="holiday">🏖️ عطلة مدرسية</option>
+            <option value="exams">📝 مناظرة / امتحانات</option>
+            <option value="congrats">🏆 تهنئة (تلميذ نجيب)</option>
+            <option value="wisdom">💡 حكمة الأسبوع</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="other-title">عنوان الإعلان *</label>
+          <input type="text" id="other-title" placeholder="مثال: اجتماع أولياء الأمور" required>
+        </div>
+
+        <div class="form-group">
+          <label for="other-category">التصنيف *</label>
+          <select id="other-category" required>
+            <option value="">اختر...</option>
+            <option value="info">معلومة</option>
+            <option value="event">حدث / نشاط</option>
+            <option value="urgent">عاجل</option>
+            <option value="holiday">عطلة</option>
+            <option value="activity">نشاط ثقافي</option>
+            <option value="reminder">تذكير</option>
+            <option value="director">من الإدارة</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="other-description">نص الإعلان *</label>
+          <textarea id="other-description" rows="4" placeholder="اكتب تفاصيل الإعلان هنا..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="other-date">التاريخ (اختياري)</label>
+          <input type="date" id="other-date">
+        </div>
+
+        <div class="form-group">
+          <label for="other-time">التوقيت (اختياري)</label>
+          <input type="time" id="other-time">
+        </div>
+
+        <div class="form-group">
+          <label for="other-location">المكان (اختياري)</label>
+          <input type="text" id="other-location" placeholder="مثال: الساحة الرئيسية">
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <span>✓</span> نشر الإعلان
+        </button>
+      </form>
+    </div>
+
+    <!-- MANAGE ANNOUNCEMENTS -->
+    <div class="manage-section">
+      <h2>📋 إدارة الإعلانات المنشورة</h2>
+      <div id="manage-list" class="manage-list">
+        <!-- Existing announcements will be listed here -->
+      </div>
+    </div>
+  </div>
+
+  <script src="storage.js"></script>
+  <script src="form.js"></script>
+</body>
+
+</html>
